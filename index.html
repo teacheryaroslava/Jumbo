@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Шкільний портал</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f14;
+    --surface: #16161e;
+    --surface2: #1e1e2a;
+    --border: #2a2a3a;
+    --accent: #7c6af7;
+    --accent2: #f7a26a;
+    --text: #e8e8f0;
+    --muted: #7878a0;
+    --success: #4ade80;
+    --danger: #f87171;
+    --class-colors: #7c6af7, #f7a26a, #4ade80, #60a5fa, #f472b6, #facc15, #34d399;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Golos Text', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ---- BACKGROUND ---- */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 60% 50% at 20% 20%, rgba(124,106,247,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 80% 80%, rgba(247,162,106,0.08) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ---- HEADER ---- */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(15,15,20,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+
+  .logo {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    cursor: pointer;
+    letter-spacing: -0.02em;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .editor-badge {
+    display: none;
+    background: rgba(124,106,247,0.2);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .editor-badge.visible { display: flex; align-items: center; gap: 6px; }
+
+  .btn {
+    padding: 8px 20px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Golos Text', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #9b8af7);
+    color: white;
+    box-shadow: 0 4px 20px rgba(124,106,247,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(124,106,247,0.4); }
+
+  .btn-danger {
+    background: rgba(248,113,113,0.15);
+    border: 1px solid rgba(248,113,113,0.4);
+    color: var(--danger);
+  }
+  .btn-danger:hover { background: rgba(248,113,113,0.25); }
+
+  .btn-sm { padding: 5px 12px; font-size: 0.8rem; }
+
+  /* ---- PAGES ---- */
+  .page { display: none; position: relative; z-index: 1; }
+  .page.active { display: block; }
+
+  /* ---- HOME PAGE ---- */
+  .home-hero {
+    text-align: center;
+    padding: 80px 2rem 60px;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .home-hero h1 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin-bottom: 1.5rem;
+  }
+
+  .home-hero h1 span {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .home-hero p {
+    color: var(--muted);
+    font-size: 1.1rem;
+    line-height: 1.7;
+    margin-bottom: 3rem;
+  }
+
+  .classes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 2rem 80px;
+  }
+
+  .class-card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px 20px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    overflow: hidden;
+    text-align: center;
+  }
+
+  .class-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+    border-radius: 16px;
+  }
+
+  .class-card:hover { transform: translateY(-4px); border-color: transparent; }
+  .class-card:hover::before { opacity: 1; }
+
+  /* Each class card color */
+  .class-card:nth-child(1) { --cc: #7c6af7; }
+  .class-card:nth-child(2) { --cc: #f7a26a; }
+  .class-card:nth-child(3) { --cc: #4ade80; }
+  .class-card:nth-child(4) { --cc: #60a5fa; }
+  .class-card:nth-child(5) { --cc: #f472b6; }
+  .class-card:nth-child(6) { --cc: #facc15; }
+  .class-card:nth-child(7) { --cc: #34d399; }
+
+  .class-card::before { background: radial-gradient(circle at 50% 0%, var(--cc) 0%, transparent 70%); }
+  .class-card:hover { box-shadow: 0 0 0 1px var(--cc), 0 20px 40px rgba(0,0,0,0.3); }
+
+  .class-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+    border: 2px solid var(--cc);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    font-size: 1.4rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .class-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--cc);
+    position: relative;
+    z-index: 1;
+    margin-bottom: 6px;
+  }
+
+  .class-lock {
+    font-size: 0.75rem;
+    color: var(--muted);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---- CLASS PAGE ---- */
+  .class-page-header {
+    padding: 40px 2rem 20px;
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .class-page-title {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 2rem;
+    font-weight: 900;
+  }
+
+  .editor-toolbar {
+    display: none;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 12px 2rem;
+    max-width: 900px;
+    margin: 0 auto;
+    background: var(--surface2);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .editor-toolbar.visible { display: flex; }
+
+  .toolbar-btn {
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-family: 'Golos Text', sans-serif;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .toolbar-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .class-content {
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 0 2rem 60px;
+    min-height: 300px;
+  }
+
+  .content-block {
+    position: relative;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid transparent;
+    transition: border-color 0.2s;
+  }
+
+  .is-editor .content-block:hover { border-color: var(--accent); }
+
+  .block-controls {
+    display: none;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    gap: 6px;
+    z-index: 10;
+  }
+
+  .is-editor .content-block:hover .block-controls { display: flex; }
+
+  .block-ctrl-btn {
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: rgba(15,15,20,0.9);
+    color: var(--muted);
+    transition: all 0.15s;
+  }
+  .block-ctrl-btn:hover { color: var(--danger); }
+  .block-ctrl-btn.edit-btn:hover { color: var(--accent); }
+
+  .text-block {
+    background: var(--surface);
+    padding: 24px;
+    border-radius: 12px;
+    line-height: 1.8;
+    font-size: 1rem;
+  }
+
+  .text-block[contenteditable="true"] {
+    outline: 2px solid var(--accent);
+    border-radius: 12px;
+  }
+
+  .video-block {
+    background: var(--surface);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .video-block iframe {
+    width: 100%;
+    height: 400px;
+    display: block;
+    border: none;
+  }
+
+  .image-block {
+    background: var(--surface);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .image-block img {
+    width: 100%;
+    max-height: 500px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .image-block .img-caption {
+    padding: 12px 16px;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-style: italic;
+  }
+
+  .heading-block {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    padding: 16px 0 8px;
+    color: var(--text);
+  }
+
+  .heading-block[contenteditable="true"] {
+    outline: 2px solid var(--accent);
+    border-radius: 8px;
+    padding: 12px 16px;
+  }
+
+  .divider-block {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 8px 0;
+  }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+  .empty-state .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+  .empty-state p { font-size: 1rem; }
+
+  /* ---- MODALS ---- */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    width: min(440px, calc(100vw - 2rem));
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+    transform: translateY(20px);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal h2 {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 1.3rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .modal p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+  }
+
+  .input-field {
+    width: 100%;
+    padding: 12px 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Golos Text', sans-serif;
+    font-size: 1rem;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+
+  .input-field:focus { outline: none; border-color: var(--accent); }
+  .input-field.error { border-color: var(--danger); }
+
+  .input-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: block;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .error-msg {
+    color: var(--danger);
+    font-size: 0.85rem;
+    margin-bottom: 12px;
+    display: none;
+  }
+  .error-msg.visible { display: block; }
+
+  .modal-footer {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 8px;
+  }
+
+  /* ---- ADD BLOCK MODAL ---- */
+  .block-type-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .block-type-card {
+    padding: 16px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .block-type-card:hover { border-color: var(--accent); background: rgba(124,106,247,0.05); }
+  .block-type-card.selected { border-color: var(--accent); background: rgba(124,106,247,0.1); }
+
+  .block-type-card .icon { font-size: 1.5rem; margin-bottom: 6px; }
+  .block-type-card .label { font-size: 0.85rem; font-weight: 600; color: var(--text); }
+
+  .add-form-section { display: none; }
+  .add-form-section.visible { display: block; }
+
+  /* ---- IFRAME mode ---- */
+  body.iframe-mode header { padding: 0 1rem; height: 52px; }
+  body.iframe-mode .home-hero { padding: 40px 1rem 30px; }
+  body.iframe-mode .classes-grid { padding: 0 1rem 40px; }
+
+  /* ---- SCROLLBAR ---- */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+  /* ---- RESPONSIVE ---- */
+  @media (max-width: 600px) {
+    .classes-grid { grid-template-columns: repeat(2, 1fr); }
+    .class-page-header { padding: 20px 1rem 10px; }
+    .class-content { padding: 0 1rem 40px; }
+    .editor-toolbar { margin: 0 1rem; }
+  }
+
+  /* Animation */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .page.active { animation: fadeIn 0.3s ease; }
+  .content-block { animation: fadeIn 0.25s ease; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo" onclick="showPage('home')">📚 Школа</div>
+  <div class="header-right">
+    <div class="editor-badge" id="editorBadge">✏️ Режим редактора</div>
+    <button class="btn btn-ghost" id="editorLoginBtn" onclick="openModal('editorModal')">Увійти як редактор</button>
+    <button class="btn btn-danger btn-sm" id="editorLogoutBtn" style="display:none" onclick="logoutEditor()">Вийти</button>
+  </div>
+</header>
+
+<!-- PAGES -->
+<!-- HOME -->
+<div id="page-home" class="page active">
+  <div class="home-hero">
+    <h1>Ласкаво просимо до <span>Шкільного порталу</span></h1>
+    <p>Оберіть свій клас нижче. Кожна сторінка захищена паролем — зверніться до вчителя, щоб отримати доступ.</p>
+  </div>
+  <div class="classes-grid" id="classesGrid"></div>
+</div>
+
+<!-- CLASS PAGES (generated dynamically) -->
+<div id="page-class" class="page">
+  <div class="class-page-header">
+    <div>
+      <div style="font-size:0.8rem;color:var(--muted);margin-bottom:4px;cursor:pointer" onclick="showPage('home')">← Головна</div>
+      <div class="class-page-title" id="classPageTitle"></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn btn-ghost btn-sm" onclick="lockClass()">🔒 Заблокувати</button>
+    </div>
+  </div>
+  <div id="editorToolbar" class="editor-toolbar">
+    <button class="toolbar-btn" onclick="addBlock('text')">📝 Текст</button>
+    <button class="toolbar-btn" onclick="addBlock('heading')">📌 Заголовок</button>
+    <button class="toolbar-btn" onclick="addBlock('video')">🎬 Відео (YouTube)</button>
+    <button class="toolbar-btn" onclick="addBlock('image')">🖼️ Зображення</button>
+    <button class="toolbar-btn" onclick="addBlock('iframe')">🔗 Iframe</button>
+    <button class="toolbar-btn" onclick="addBlock('divider')">── Роздільник</button>
+    <button class="toolbar-btn" onclick="saveContent()" style="margin-left:auto;border-color:var(--success);color:var(--success)">💾 Зберегти</button>
+    <button class="toolbar-btn" onclick="changeClassPassword()" style="border-color:var(--accent2);color:var(--accent2)">🔑 Змінити пароль</button>
+  </div>
+  <div class="class-content" id="classContent"></div>
+</div>
+
+<!-- MODALS -->
+<!-- Password Modal (for classes) -->
+<div class="modal-overlay" id="classPasswordModal">
+  <div class="modal">
+    <h2>🔐 Захищена сторінка</h2>
+    <p id="classPasswordHint">Для доступу введіть пароль класу.</p>
+    <label class="input-label">Пароль</label>
+    <input class="input-field" id="classPasswordInput" type="password" placeholder="Введіть пароль..." onkeydown="if(event.key==='Enter')checkClassPassword()">
+    <div class="error-msg" id="classPasswordError">Невірний пароль. Спробуйте ще раз.</div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('classPasswordModal')">Скасувати</button>
+      <button class="btn btn-primary" onclick="checkClassPassword()">Увійти</button>
+    </div>
+  </div>
+</div>
+
+<!-- Editor Login Modal -->
+<div class="modal-overlay" id="editorModal">
+  <div class="modal">
+    <h2>✏️ Вхід для редактора</h2>
+    <p>Введіть пароль редактора для редагування сторінок.</p>
+    <label class="input-label">Пароль редактора</label>
+    <input class="input-field" id="editorPasswordInput" type="password" placeholder="Пароль редактора..." onkeydown="if(event.key==='Enter')checkEditorPassword()">
+    <div class="error-msg" id="editorPasswordError">Невірний пароль.</div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('editorModal')">Скасувати</button>
+      <button class="btn btn-primary" onclick="checkEditorPassword()">Увійти</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Block Modal -->
+<div class="modal-overlay" id="addBlockModal">
+  <div class="modal" style="max-width:500px">
+    <h2>➕ Додати блок</h2>
+    <div class="block-type-grid" id="blockTypeGrid">
+      <!-- filled by JS -->
+    </div>
+    <div class="add-form-section" id="addFormSection">
+      <div id="addFormFields"></div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal('addBlockModal')">Скасувати</button>
+        <button class="btn btn-primary" onclick="confirmAddBlock()">Додати</button>
+      </div>
+    </div>
+    <div class="modal-footer" id="addModalFooter">
+      <button class="btn btn-ghost" onclick="closeModal('addBlockModal')">Скасувати</button>
+    </div>
+  </div>
+</div>
+
+<!-- Change Class Password Modal -->
+<div class="modal-overlay" id="changePasswordModal">
+  <div class="modal">
+    <h2>🔑 Змінити пароль</h2>
+    <p id="changePasswordLabel">Встановіть новий пароль для класу.</p>
+    <label class="input-label">Новий пароль</label>
+    <input class="input-field" id="newPasswordInput" type="password" placeholder="Новий пароль...">
+    <label class="input-label">Підтвердити пароль</label>
+    <input class="input-field" id="confirmPasswordInput" type="password" placeholder="Повторіть пароль..." onkeydown="if(event.key==='Enter')saveNewPassword()">
+    <div class="error-msg" id="changePasswordError">Паролі не збігаються.</div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('changePasswordModal')">Скасувати</button>
+      <button class="btn btn-primary" onclick="saveNewPassword()">Зберегти</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Text Modal -->
+<div class="modal-overlay" id="editTextModal">
+  <div class="modal" style="max-width:560px">
+    <h2>✏️ Редагувати текст</h2>
+    <textarea class="input-field" id="editTextArea" style="min-height:160px;resize:vertical;font-size:0.95rem;line-height:1.7" placeholder="Введіть текст..."></textarea>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('editTextModal')">Скасувати</button>
+      <button class="btn btn-primary" onclick="saveEditedText()">Зберегти</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DEFAULTS =====
+const CLASSES = [
+  { id: '0', label: '0 клас', icon: '🌱', defaultPass: 'klas0' },
+  { id: '1', label: '1 клас', icon: '⭐', defaultPass: 'klas1' },
+  { id: '2', label: '2 клас', icon: '🚀', defaultPass: 'klas2' },
+  { id: '3', label: '3 клас', icon: '🔬', defaultPass: 'klas3' },
+  { id: '4', label: '4 клас', icon: '🎨', defaultPass: 'klas4' },
+  { id: '5', label: '5 клас', icon: '⚡', defaultPass: 'klas5' },
+  { id: '6', label: '6 клас', icon: '🌍', defaultPass: 'klas6' },
+];
+
+const EDITOR_DEFAULT_PASS = 'editor123';
+
+// ===== STATE =====
+let currentClass = null;
+let isEditor = false;
+let unlockedClasses = new Set();
+let pendingBlockType = null;
+let editingBlockEl = null;
+
+// ===== STORAGE HELPERS =====
+function store(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch(e) {} }
+function load(key, def) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : def; } catch(e) { return def; } }
+
+function getClassPass(id) { return load('pass_class_'+id, CLASSES.find(c=>c.id===id)?.defaultPass || 'class'+id); }
+function getEditorPass() { return load('pass_editor', EDITOR_DEFAULT_PASS); }
+function getClassContent(id) { return load('content_class_'+id, []); }
+function saveClassContent(id, blocks) { store('content_class_'+id, blocks); }
+
+// ===== INIT =====
+function init() {
+  // iframe detection
+  if (window.self !== window.top) document.body.classList.add('iframe-mode');
+  
+  buildClassesGrid();
+  
+  // restore editor session
+  const edSess = sessionStorage.getItem('editor_session');
+  if (edSess === 'true') setEditorMode(true);
+}
+
+function buildClassesGrid() {
+  const grid = document.getElementById('classesGrid');
+  grid.innerHTML = '';
+  CLASSES.forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'class-card';
+    card.innerHTML = `
+      <div class="class-icon">${c.icon}</div>
+      <div class="class-title">${c.label}</div>
+      <div class="class-lock">🔒 Захищено</div>
+    `;
+    card.onclick = () => openClass(c.id);
+    grid.appendChild(card);
+  });
+}
+
+// ===== NAVIGATION =====
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+}
+
+// ===== CLASS OPEN =====
+function openClass(id) {
+  currentClass = id;
+  const cls = CLASSES.find(c=>c.id===id);
+  
+  if (unlockedClasses.has(id) || isEditor) {
+    showClassPage(id);
+  } else {
+    document.getElementById('classPasswordHint').textContent = `Введіть пароль для "${cls.label}"`;
+    document.getElementById('classPasswordInput').value = '';
+    document.getElementById('classPasswordError').classList.remove('visible');
+    document.getElementById('classPasswordInput').classList.remove('error');
+    openModal('classPasswordModal');
+    setTimeout(()=>document.getElementById('classPasswordInput').focus(), 200);
+  }
+}
+
+function checkClassPassword() {
+  const input = document.getElementById('classPasswordInput').value.trim();
+  const correct = getClassPass(currentClass);
+  if (input === correct) {
+    unlockedClasses.add(currentClass);
+    closeModal('classPasswordModal');
+    showClassPage(currentClass);
+  } else {
+    document.getElementById('classPasswordError').classList.add('visible');
+    document.getElementById('classPasswordInput').classList.add('error');
+    document.getElementById('classPasswordInput').select();
+  }
+}
+
+function showClassPage(id) {
+  const cls = CLASSES.find(c=>c.id===id);
+  document.getElementById('classPageTitle').textContent = cls.label;
+  renderClassContent(id);
+  showPage('class');
+  updateEditorUI();
+}
+
+function lockClass() {
+  unlockedClasses.delete(currentClass);
+  showPage('home');
+}
+
+// ===== CONTENT RENDERING =====
+function renderClassContent(id) {
+  const blocks = getClassContent(id);
+  const container = document.getElementById('classContent');
+  container.innerHTML = '';
+  
+  if (blocks.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <p>${isEditor ? 'Сторінка порожня. Використовуйте панель вище, щоб додати контент.' : 'На цій сторінці поки що немає контенту.'}</p>
+      </div>`;
+    return;
+  }
+  
+  blocks.forEach((block, idx) => {
+    container.appendChild(createBlockEl(block, idx));
+  });
+}
+
+function createBlockEl(block, idx) {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'content-block';
+  wrapper.dataset.idx = idx;
+  
+  const controls = `
+    <div class="block-controls">
+      <button class="block-ctrl-btn edit-btn" onclick="editBlock(${idx})">✏️ Ред.</button>
+      <button class="block-ctrl-btn" onclick="moveBlock(${idx},-1)">↑</button>
+      <button class="block-ctrl-btn" onclick="moveBlock(${idx},1)">↓</button>
+      <button class="block-ctrl-btn" onclick="deleteBlock(${idx})">✕</button>
+    </div>`;
+  
+  let inner = '';
+  
+  switch(block.type) {
+    case 'text':
+      inner = `<div class="text-block">${block.content || ''}</div>`;
+      break;
+    case 'heading':
+      inner = `<div class="heading-block">${block.content || ''}</div>`;
+      break;
+    case 'video':
+      const vid = getYoutubeId(block.url || '');
+      inner = `<div class="video-block"><iframe src="https://www.youtube.com/embed/${vid}" allowfullscreen></iframe></div>`;
+      break;
+    case 'image':
+      inner = `<div class="image-block"><img src="${block.url||''}" alt="${block.caption||''}"><div class="img-caption">${block.caption||''}</div></div>`;
+      break;
+    case 'iframe':
+      inner = `<div class="video-block"><iframe src="${block.url||''}" allowfullscreen style="height:${block.height||400}px"></iframe></div>`;
+      break;
+    case 'divider':
+      inner = `<hr class="divider-block">`;
+      break;
+    default:
+      inner = `<div class="text-block">${block.content||''}</div>`;
+  }
+  
+  wrapper.innerHTML = controls + inner;
+  return wrapper;
+}
+
+function getYoutubeId(url) {
+  const r = url.match(/(?:v=|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/);
+  return r ? r[1] : url;
+}
+
+// ===== EDITOR =====
+function checkEditorPassword() {
+  const input = document.getElementById('editorPasswordInput').value.trim();
+  if (input === getEditorPass()) {
+    closeModal('editorModal');
+    setEditorMode(true);
+    sessionStorage.setItem('editor_session','true');
+  } else {
+    document.getElementById('editorPasswordError').classList.add('visible');
+    document.getElementById('editorPasswordInput').select();
+  }
+}
+
+function setEditorMode(on) {
+  isEditor = on;
+  document.getElementById('editorLoginBtn').style.display = on ? 'none' : '';
+  document.getElementById('editorLogoutBtn').style.display = on ? '' : 'none';
+  document.getElementById('editorBadge').classList.toggle('visible', on);
+  updateEditorUI();
+}
+
+function updateEditorUI() {
+  const classPage = document.getElementById('page-class');
+  classPage.classList.toggle('is-editor', isEditor);
+  document.getElementById('editorToolbar').classList.toggle('visible', isEditor && document.getElementById('page-class').classList.contains('active'));
+  
+  // re-render if on class page
+  if (currentClass && document.getElementById('page-class').classList.contains('active')) {
+    renderClassContent(currentClass);
+  }
+}
+
+function logoutEditor() {
+  isEditor = false;
+  sessionStorage.removeItem('editor_session');
+  setEditorMode(false);
+  showPage('home');
+}
+
+// ===== BLOCK OPERATIONS =====
+let pendingBlockData = {};
+
+function addBlock(type) {
+  pendingBlockType = type;
+  pendingBlockData = {};
+  openAddBlockModal(type);
+}
+
+function openAddBlockModal(type) {
+  const modal = document.getElementById('addBlockModal');
+  document.getElementById('addModalFooter').style.display = 'none';
+  document.getElementById('addFormSection').classList.add('visible');
+  
+  const fields = document.getElementById('addFormFields');
+  
+  switch(type) {
+    case 'text':
+      fields.innerHTML = `
+        <label class="input-label">Текст (підтримується HTML)</label>
+        <textarea class="input-field" id="blockTextInput" style="min-height:140px;resize:vertical" placeholder="Введіть текст..."></textarea>`;
+      break;
+    case 'heading':
+      fields.innerHTML = `
+        <label class="input-label">Заголовок</label>
+        <input class="input-field" id="blockHeadingInput" placeholder="Введіть заголовок...">`;
+      break;
+    case 'video':
+      fields.innerHTML = `
+        <label class="input-label">Посилання на YouTube</label>
+        <input class="input-field" id="blockVideoInput" placeholder="https://www.youtube.com/watch?v=...">`;
+      break;
+    case 'image':
+      fields.innerHTML = `
+        <label class="input-label">URL зображення</label>
+        <input class="input-field" id="blockImageUrl" placeholder="https://...">
+        <label class="input-label">Підпис (необов'язково)</label>
+        <input class="input-field" id="blockImageCaption" placeholder="Підпис до зображення...">`;
+      break;
+    case 'iframe':
+      fields.innerHTML = `
+        <label class="input-label">URL сторінки для iframe</label>
+        <input class="input-field" id="blockIframeUrl" placeholder="https://...">
+        <label class="input-label">Висота (px)</label>
+        <input class="input-field" id="blockIframeHeight" placeholder="400" value="400">`;
+      break;
+    case 'divider':
+      confirmAddBlock(); return;
+    default: return;
+  }
+  
+  document.getElementById('addBlockModal').querySelector('h2').textContent = {
+    text:'📝 Додати текстовий блок',heading:'📌 Додати заголовок',
+    video:'🎬 Додати відео',image:'🖼️ Додати зображення',iframe:'🔗 Додати iframe'
+  }[type] || '➕ Додати блок';
+  
+  openModal('addBlockModal');
+}
+
+function confirmAddBlock() {
+  let block = { type: pendingBlockType };
+  
+  switch(pendingBlockType) {
+    case 'text':
+      block.content = document.getElementById('blockTextInput')?.value || '';
+      break;
+    case 'heading':
+      block.content = document.getElementById('blockHeadingInput')?.value || 'Заголовок';
+      break;
+    case 'video':
+      block.url = document.getElementById('blockVideoInput')?.value || '';
+      break;
+    case 'image':
+      block.url = document.getElementById('blockImageUrl')?.value || '';
+      block.caption = document.getElementById('blockImageCaption')?.value || '';
+      break;
+    case 'iframe':
+      block.url = document.getElementById('blockIframeUrl')?.value || '';
+      block.height = parseInt(document.getElementById('blockIframeHeight')?.value) || 400;
+      break;
+    case 'divider':
+      break;
+  }
+  
+  const blocks = getClassContent(currentClass);
+  blocks.push(block);
+  saveClassContent(currentClass, blocks);
+  renderClassContent(currentClass);
+  closeModal('addBlockModal');
+  pendingBlockType = null;
+}
+
+let editingBlockIdx = null;
+
+function editBlock(idx) {
+  const blocks = getClassContent(currentClass);
+  const block = blocks[idx];
+  if (!block) return;
+  editingBlockIdx = idx;
+  
+  if (block.type === 'text' || block.type === 'heading') {
+    document.getElementById('editTextArea').value = block.content || '';
+    document.getElementById('editTextModal').querySelector('h2').textContent = 
+      block.type === 'heading' ? '✏️ Редагувати заголовок' : '✏️ Редагувати текст';
+    openModal('editTextModal');
+  } else if (block.type === 'video' || block.type === 'iframe' || block.type === 'image') {
+    pendingBlockType = block.type;
+    // Fill existing data then open
+    openAddBlockModal(block.type);
+    setTimeout(() => {
+      if (block.type === 'video') document.getElementById('blockVideoInput').value = block.url||'';
+      if (block.type === 'iframe') {
+        document.getElementById('blockIframeUrl').value = block.url||'';
+        document.getElementById('blockIframeHeight').value = block.height||400;
+      }
+      if (block.type === 'image') {
+        document.getElementById('blockImageUrl').value = block.url||'';
+        document.getElementById('blockImageCaption').value = block.caption||'';
+      }
+    }, 50);
+    // Override confirm to update instead of add
+    window._editMode = true;
+  }
+}
+
+function saveEditedText() {
+  const blocks = getClassContent(currentClass);
+  if (blocks[editingBlockIdx]) {
+    blocks[editingBlockIdx].content = document.getElementById('editTextArea').value;
+    saveClassContent(currentClass, blocks);
+    renderClassContent(currentClass);
+  }
+  closeModal('editTextModal');
+}
+
+// Override confirmAddBlock when in edit mode
+const _origConfirm = confirmAddBlock;
+function confirmAddBlock() {
+  if (window._editMode) {
+    window._editMode = false;
+    let block = { type: pendingBlockType };
+    switch(pendingBlockType) {
+      case 'video': block.url = document.getElementById('blockVideoInput')?.value||''; break;
+      case 'iframe': block.url = document.getElementById('blockIframeUrl')?.value||''; block.height = parseInt(document.getElementById('blockIframeHeight')?.value)||400; break;
+      case 'image': block.url = document.getElementById('blockImageUrl')?.value||''; block.caption = document.getElementById('blockImageCaption')?.value||''; break;
+    }
+    const blocks = getClassContent(currentClass);
+    blocks[editingBlockIdx] = block;
+    saveClassContent(currentClass, blocks);
+    renderClassContent(currentClass);
+    closeModal('addBlockModal');
+    return;
+  }
+  _origConfirm();
+}
+
+function deleteBlock(idx) {
+  if (!confirm('Видалити цей блок?')) return;
+  const blocks = getClassContent(currentClass);
+  blocks.splice(idx, 1);
+  saveClassContent(currentClass, blocks);
+  renderClassContent(currentClass);
+}
+
+function moveBlock(idx, dir) {
+  const blocks = getClassContent(currentClass);
+  const newIdx = idx + dir;
+  if (newIdx < 0 || newIdx >= blocks.length) return;
+  [blocks[idx], blocks[newIdx]] = [blocks[newIdx], blocks[idx]];
+  saveClassContent(currentClass, blocks);
+  renderClassContent(currentClass);
+}
+
+function saveContent() {
+  // Content is already saved on each operation
+  showToast('✅ Збережено!');
+}
+
+// ===== CHANGE PASSWORD =====
+function changeClassPassword() {
+  document.getElementById('changePasswordLabel').textContent = `Встановіть новий пароль для "${CLASSES.find(c=>c.id===currentClass)?.label}".`;
+  document.getElementById('newPasswordInput').value = '';
+  document.getElementById('confirmPasswordInput').value = '';
+  document.getElementById('changePasswordError').classList.remove('visible');
+  openModal('changePasswordModal');
+}
+
+function saveNewPassword() {
+  const p1 = document.getElementById('newPasswordInput').value;
+  const p2 = document.getElementById('confirmPasswordInput').value;
+  if (!p1 || p1 !== p2) {
+    document.getElementById('changePasswordError').classList.add('visible');
+    return;
+  }
+  store('pass_class_'+currentClass, p1);
+  closeModal('changePasswordModal');
+  showToast('🔑 Пароль змінено!');
+}
+
+// ===== MODALS =====
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.style.cssText = `position:fixed;bottom:24px;right:24px;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:12px 20px;border-radius:12px;z-index:9999;font-size:0.9rem;font-family:'Golos Text',sans-serif;box-shadow:0 8px 24px rgba(0,0,0,0.3);animation:fadeIn 0.3s ease`;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2500);
+}
+
+// ===== START =====
+init();
+</script>
+</body>
+</html>
